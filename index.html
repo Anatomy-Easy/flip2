@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Histology Flashcards - EASYLEARN</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #f4f4f9;
+            padding: 20px;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 600px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Title Box Styles */
+        .title-box {
+            width: 100%;
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 15px 15px 0 0;
+            margin-bottom: 0;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-sizing: border-box;
+        }
+
+        .logo {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            overflow: hidden; /* Ensures the image stays circular */
+            flex-shrink: 0;
+        }
+
+        .logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* Crops the png to fit the circle perfectly */
+        }
+
+        .title-content {
+            flex: 1;
+            text-align: center;
+        }
+
+        .title-content h1 {
+            margin: 0;
+            font-size: 1.5em;
+            font-weight: 600;
+        }
+
+        .title-content .subtitle {
+            margin: 3px 0 0;
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        /* Card and Flipping Styles */
+        .card-container {
+            width: 100%;
+            margin-top: 0;
+            box-shadow: 0 6px 12px 0 rgba(0,0,0,0.2);
+            border-radius: 0 0 15px 15px;
+            overflow: hidden;
+        }
+
+        .flip-card {
+            background-color: transparent;
+            width: 100%;
+            height: 400px;
+            perspective: 1000px;
+        }
+
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+            cursor: pointer;
+        }
+
+        .flip-card-inner.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 0;
+            padding: 40px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            overflow-y: auto;
+        }
+
+        .flip-card-front {
+            background-color: #2c3e50;
+            color: white;
+            font-size: 1.4em;
+            line-height: 1.4;
+        }
+
+        .flip-card-back {
+            background-color: #ffffff;
+            color: #2c3e50;
+            transform: rotateY(180deg);
+            text-align: left;
+        }
+
+        .explanation-text {
+            font-size: 1em;
+            margin-top: 15px;
+            padding: 15px;
+            border-left: 5px solid #3498db;
+            background-color: #f0f7fd;
+            line-height: 1.5;
+        }
+
+        .card-label {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            font-size: 0.75em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: bold;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .card-label.back {
+            color: #bdc3c7;
+        }
+
+        /* Navigation and Status */
+        .controls {
+            display: flex;
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 1em;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        button:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        #prevBtn {
+            background-color: #95a5a6;
+            color: white;
+        }
+
+        #prevBtn:not(:disabled):hover {
+            background-color: #241778;
+            transform: translateY(-2px);
+        }
+
+        #nextBtn {
+            background-color: #3498db;
+            color: white;
+        }
+
+        #nextBtn:not(:disabled):hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+        }
+
+        #card-counter {
+            margin-top: 15px;
+            font-weight: 600;
+            color: #3c32c8;
+            font-size: 1em;
+        }
+
+        @media (max-width: 600px) {
+            .flip-card { height: 450px; }
+            .flip-card-front { font-size: 1.2em; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="title-box">
+        <div class="logo">
+            <img src="assets/logo.png" alt="Graduation cap floating above a laptop displaying the EASYLEARN platform with the words EASYLEARN and Start learning button visible on the screen, surrounded by stacks of books in a bright, inviting study room, conveying a sense of achievement and motivation for learning">
+        </div>
+        <div class="title-content">
+            <h1>Histology Flashcards</h1>
+            <p class="subtitle">Master Tissue Types & Microscopic Structures</p>
+        </div>
+    </div>
+
+    <div class="card-container">
+        <div class="flip-card">
+            <div class="flip-card-inner" id="flashcard-inner">
+                <div class="flip-card-front">
+                    <span class="card-label">Question</span>
+                    <p id="question-text"></p>
+                </div>
+                <div class="flip-card-back">
+                    <span class="card-label back">Answer</span>
+                    <p><strong style="color: #3498db;">Answer:</strong> <span id="answer-text"></span></p>
+                    <div class="explanation-text">
+                        <p><strong>Context:</strong> <span id="explanation-text"></span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="card-counter">Card 1 of 30</div>
+
+    <div class="controls">
+        <button id="prevBtn">Previous</button>
+        <button id="nextBtn">Next</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        { q: "Which type of epithelial tissue lines the urinary bladder and allows for distension?", a: "Transitional epithelium", e: "Transitional epithelium lines the urinary bladder and allows for distension." },
+        { q: "Which connective tissue is described as consisting of large cells that store lipids?", a: "Adipose tissue", e: "Adipose tissue consists of large cells (adipocytes) that store lipids." },
+        { q: "A 50-year-old male smoker undergoes a biopsy of his lung tissue. The pathologist observes that the normal pseudostratified columnar epithelium has been replaced by stratified squamous epithelium. This change is best described as which of the following?", a: "Metaplasia", e: "This change is best described as metaplasia (the reversible replacement of one differentiated cell type with another)." },
+        { q: "Which type of muscle tissue is described as striated and involuntary?", a: "Cardiac muscle", e: "Cardiac muscle is striated and involuntary." },
+        { q: "Which type of connective tissue is specialized for energy storage and thermal insulation?", a: "Adipose tissue", e: "Adipose tissue is specialized for energy storage and thermal insulation." },
+        { q: "Which type of connective tissue provides cushioning and absorbs shock in joints?", a: "Cartilage", e: "Cartilage provides cushioning and absorbs shock in joints." },
+        { q: "A 19-year-old female develops sudden itching and swelling after eating peanuts. Which connective-tissue cell releases histamine in this reaction?", a: "Mast cells", e: "Mast cells release histamine in this allergic reaction." },
+        { q: "Which connective tissue type contains the greatest amount of ground substance and many cell types?", a: "Loose areolar connective tissue", e: "Loose areolar connective tissue contains the greatest amount of ground substance and many cell types." },
+        { q: "Which connective tissue is characterized by densely packed parallel collagen fibers?", a: "Dense regular connective tissue", e: "Dense regular connective tissue is characterized by densely packed parallel collagen fibers (found in tendons and ligaments)." },
+        { q: "Which immunologic cell of connective tissue is responsible for producing antibodies?", a: "Plasma cells", e: "Plasma cells are responsible for producing antibodies (they are derived from B lymphocytes)." },
+        { q: "Which cell type is highly phagocytic and derived from blood monocytes?", a: "Macrophages", e: "Macrophages are highly phagocytic cells derived from blood monocytes." },
+        { q: "Elastic connective tissue is abundant in which structure?", a: "Large arteries", e: "Elastic connective tissue is abundant in large arteries (like the aorta) to allow for recoil." },
+        { q: "Which specialized connective tissue provides structural support and is found in the trachea?", a: "Hyaline cartilage", e: "Hyaline cartilage provides structural support and is found in the trachea." },
+        { q: "A 45-year-old man with chronic acid reflux undergoes biopsy. The pathologist notes thinning of the esophageal epithelium, making it vulnerable to abrasion. Which epithelium normally lines the esophagus?", a: "Stratified squamous non-keratinized epithelium", e: "Stratified squamous non-keratinized epithelium normally lines the esophagus for protection against abrasion." },
+        { q: "A 26-year-old woman presents with recurrent respiratory infections. Biopsy shows loss of cilia on her airway lining. Which epithelial specialization is primarily affected?", a: "Cilia", e: "Cilia are the epithelial specialization primarily affected. Cilia beat rhythmically to move mucus." },
+        { q: "Which characteristic of epithelial tissue explains its ability to rapidly repair after injury?", a: "The presence of stem cells (in the basal layer)", e: "The presence of stem cells (in the basal layer) explains its ability to rapidly repair after injury." },
+        { q: "Which type of epithelium is best adapted for diffusion and filtration?", a: "Simple squamous epithelium", e: "Simple squamous epithelium (found in the lung alveoli and blood vessels) is best adapted for diffusion and filtration due to its thin single layer." },
+        { q: "Which epithelium forms the secretory units and ducts of many glands?", a: "Simple cuboidal epithelium", e: "Simple cuboidal epithelium forms the secretory units and ducts of many glands." },
+        { q: "Transitional epithelium is uniquely suited for which organ?", a: "The urinary bladder", e: "Transitional epithelium is uniquely suited for the urinary bladder because it can stretch and recoil." },
+        { q: "Which epithelium lines the respiratory tract and contains cilia and goblet cells?", a: "Pseudostratified columnar epithelium", e: "Pseudostratified columnar epithelium lines the respiratory tract and contains cilia and goblet cells (part of the mucociliary escalator)." },
+        { q: "Which option best defines histology?", a: "The study of the microscopic structure of cells and tissues", e: "Histology is the study of the microscopic structure of cells and tissues." },
+        { q: "Which list correctly names the four basic tissue types?", a: "Epithelial, connective, muscle, and nervous", e: "The four basic tissue types are epithelial, connective, muscle, and nervous." },
+        { q: "What is a key advantage of electron microscopy over light microscopy?", a: "Its much higher resolution for viewing ultrastructure", e: "A key advantage is its much higher resolution for viewing ultrastructure (subcellular components)." },
+        { q: "Choose the correct sequence from simple to complex.", a: "Cells → Tissues → Organs → Systems → Organism", e: "The correct sequence is Cells → Tissues → Organs → Systems → Organism." },
+        { q: "Which statement best describes epithelial tissue?", a: "Epithelial tissue is composed of avascular sheets of tightly packed cells on a basement membrane", e: "Epithelial tissue is composed of avascular sheets of tightly packed cells on a basement membrane." },
+        { q: "Which of the following best defines Simple epithelium?", a: "Simple epithelium is one cell layer thick with all cells attached to the basement membrane", e: "Simple epithelium is one cell layer thick with all cells attached to the basement membrane." },
+        { q: "Which muscle type is involuntary and non‑striated?", a: "Smooth muscle", e: "Smooth muscle is involuntary and non‑striated (found in the walls of visceral organs)." },
+        { q: "What is the primary function of microvilli in epithelial cells?", a: "Increasing surface area for absorption", e: "The primary function of microvilli is increasing surface area for absorption (found on the apical surface of simple columnar cells, e.g., in the intestine)." },
+        { q: "Loss of ciliary function in the respiratory epithelium most commonly leads to which of the following conditions?", a: "Impaired mucus clearance and recurrent infections", e: "Loss of ciliary function leads to impaired mucus clearance and recurrent infections." }
+    ];
+
+    let currentCardIndex = 0;
+    const totalCards = questions.length;
+    const flashcardInner = document.getElementById('flashcard-inner');
+    const questionText = document.getElementById('question-text');
+    const answerText = document.getElementById('answer-text');
+    const explanationText = document.getElementById('explanation-text');
+    const cardCounter = document.getElementById('card-counter');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+
+    function loadCard(index) {
+        if (index >= 0 && index < totalCards) {
+            currentCardIndex = index;
+            const card = questions[currentCardIndex];
+            
+            questionText.textContent = card.q;
+            answerText.textContent = card.a;
+            explanationText.textContent = card.e;
+
+            flashcardInner.classList.remove('flipped');
+            cardCounter.textContent = `Card ${currentCardIndex + 1} of ${totalCards}`;
+            
+            prevBtn.disabled = currentCardIndex === 0;
+            nextBtn.disabled = currentCardIndex === totalCards - 1;
+        }
+    }
+
+    flashcardInner.addEventListener('click', () => {
+        flashcardInner.classList.toggle('flipped');
+    });
+
+    nextBtn.addEventListener('click', () => {
+        loadCard(currentCardIndex + 1);
+    });
+
+    prevBtn.addEventListener('click', () => {
+        loadCard(currentCardIndex - 1);
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === ' ') {
+            if (currentCardIndex < totalCards - 1) loadCard(currentCardIndex + 1);
+        } else if (e.key === 'ArrowLeft') {
+            if (currentCardIndex > 0) loadCard(currentCardIndex - 1);
+        } else if (e.key === 'Enter' || e.key === 'f') {
+            flashcardInner.classList.toggle('flipped');
+        }
+    });
+
+    loadCard(0);
+</script>
+
+</body>
+</html>
